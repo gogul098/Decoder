@@ -19,7 +19,11 @@ const store = {
 // Server address: published in the repo's config/app.json (so moving the Render server needs
 // no new APK), else the one built into the APK. It is never shown in the app.
 store.set("api", "");   // drop addresses typed in older versions
-const apiBase = () => (store.get("api_remote", "") || import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+const isWebBuild = !isNative;
+// The web app is served by the Decoded server itself, so it talks to wherever it was loaded from.
+const apiBase = () => (isWebBuild && /^https?:$/.test(location.protocol) && !import.meta.env.VITE_API_BASE
+  ? location.origin
+  : (store.get("api_remote", "") || import.meta.env.VITE_API_BASE || "")).replace(/\/+$/, "");
 const BUILD = Number(import.meta.env.VITE_BUILD || 0);
 const VERSION = import.meta.env.VITE_VERSION || "dev";
 const REPO = import.meta.env.VITE_REPO || "gogul098/Decoder";
@@ -262,6 +266,7 @@ function toast(text) {
 }
 
 async function checkConfig() {
+  if (isWebBuild) return;              // the web app always uses the server that served it
   try {
     const cfg = await httpJSON(`https://raw.githubusercontent.com/${REPO}/main/config/app.json?t=${Date.now()}`);
     const remote = (cfg.api_base || "").trim().replace(/\/+$/, "");

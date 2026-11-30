@@ -1,19 +1,18 @@
 name: Web app (iPhone & browsers)
 
-# Builds the same app as the APK for the web and publishes it on GitHub Pages.
-# iPhone users open the link in Safari and tap Share → Add to Home Screen.
+# Builds the same app as the APK for the web and attaches it to the "latest" release as web.zip.
+# The Decoded server on Render picks it up within a few minutes and serves it at its own address,
+# so iPhone users open that link in Safari and tap Share → Add to Home Screen.
 on:
   push:
     branches: [main]
-    paths: ["app/**", "config/app.json", ".github/workflows/web.yml"]
+    paths: ["app/**", ".github/workflows/web.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
-concurrency: { group: pages, cancel-in-progress: true }
+concurrency: { group: web-app, cancel-in-progress: true }
 
 jobs:
   build:
@@ -24,18 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
       - run: npm ci
-      - name: Build
+      - name: Build (the web app talks to the server that serves it)
+        run: VITE_VERSION="web-${{ github.run_number }}" VITE_REPO="${{ github.repository }}" npm run build
+      - run: cd dist && zip -qr ../web.zip .
+      - name: Attach web.zip to the "latest" release
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          export VITE_API_BASE="${{ vars.API_BASE }}"
-          [ -n "$VITE_API_BASE" ] || VITE_API_BASE=$(node -p "require('../config/app.json').api_base")
-          VITE_VERSION="web-${{ github.run_number }}" VITE_REPO="${{ github.repository }}" npm run build
-          touch dist/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: app/dist }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Decoded (latest build)" --notes "Latest builds."
+          gh release upload latest web.zip --clobber

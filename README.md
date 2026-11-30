@@ -122,13 +122,15 @@ a clear message. Keep a private backup of the keystore: losing it means everyone
 
 ## iPhone and browsers (web app)
 
-The same app also runs as a web app, published on GitHub Pages by `.github/workflows/web.yml`
-(Settings → Pages → Source: **GitHub Actions**, once). On an iPhone, open the link in Safari, tap
-**Share → Add to Home Screen**, and Decoded opens full-screen like an app. Story alerts work there
-too (iOS 16.4 or later, after adding it to the Home Screen) through Web Push: the server makes its
-own push keys on first start, and `.github/workflows/push-alerts.yml` wakes the free server a few
-times a day so the alert goes out. The home-screen widget and in-app APK updates are Android-only.
-GitHub Pages needs the repo to be public on a free plan.
+The same app also runs as a web app, served by the Decoded server itself at its own address
+(for example `https://decoded-api-v0tv.onrender.com`). `.github/workflows/web.yml` builds it and
+attaches it to the **latest** release as `web.zip`; the server loads it from there (with
+`GITHUB_TOKEN` once the repo is private), keeps a copy in Redis, and checks for a new build every
+5 minutes. On an iPhone, open the address in Safari, tap **Share → Add to Home Screen**, and
+Decoded opens full-screen like an app. Story alerts work there too (iOS 16.4 or later, after adding
+it to the Home Screen) through Web Push: the server makes its own push keys on first start, and
+`.github/workflows/push-alerts.yml` wakes the free server a few times a day so the alert goes out.
+The home-screen widget and in-app APK updates are Android-only.
 
 ## Local development
 

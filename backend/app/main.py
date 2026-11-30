@@ -109,6 +109,8 @@ async def lifespan(app: FastAPI):
                         on_startup=W.on_startup, on_shutdown=W.on_shutdown, max_jobs=W.max_jobs,
                         handle_signals=False)
         app.state.worker_task = asyncio.create_task(worker.async_run())
+    from . import webapp
+    app.state.web_task = asyncio.create_task(webapp.refresh(app.state.r, app.state.bal.http, force=True))
     yield
     if worker:
         await worker.close()
@@ -561,3 +563,27 @@ async def health(request: Request):
                    sse_listeners=sum(len(v) for v in hub.subs.values()),
                    lanes=await request.app.state.bal.status())
     return out
+
+
+# ---------------- the web app (iPhone home-screen app and browsers) ----------------
+# Registered last, so every /api route above wins.
+STARTING = ("<!doctype html><meta name=viewport content='width=device-width'><title>Decoded</title>"
+            "<body style='font:17px system-ui;background:#f6f4ef;color:#161614;display:grid;place-items:center;"
+            "height:90vh;text-align:center'><p><b>Decoded is starting up.</b><br>Refresh in a minute.</p>")
+
+
+@app.get("/{path:path}", include_in_schema=False)
+async def web_app(path: str, request: Request):
+    from fastapi.responses import HTMLResponse, Response
+    from . import webapp
+    if path.startswith("api/") or path == "api":
+        raise HTTPException(404)
+    ready = await webapp.refresh(request.app.state.r, request.app.state.bal.http)
+    found = webapp.file_for(path)
+    if not found:
+        if not ready:
+            return HTMLResponse(STARTING, status_code=503, headers={"Retry-After": "30", "Cache-Control": "no-store"})
+        raise HTTPException(404)
+    body, ctype, cache = found
+    return Response(body, media_type=ctype, headers={"Cache-Control": cache})
+
