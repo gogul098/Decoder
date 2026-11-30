@@ -314,6 +314,96 @@ function showUpdate(info) {
 }
 
 let lastChecks = 0;
+// ---------------- web app (iPhone home-screen app and browsers) ----------------
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushOK = () => !isNative && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+let installEvt = null;
+
+const b64u = (s) => {
+  const raw = atob((s + "=".repeat((4 - (s.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+};
+async function postJSON(path, body) {
+  const r = await fetch(apiBase() + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+// Story alerts through Web Push. Answers "on", "off", "need_install", "blocked" or "unsupported".
+async function webAlerts(on) {
+  if (!pushOK()) return isIOS && !standalone() ? "need_install" : "unsupported";
+  if (!on) {
+    store.set("alerts_web", "off");
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (sub) { postJSON("/api/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+    return "off";
+  }
+  const perm = await Notification.requestPermission();      // asked straight from the tap (iPhone needs that)
+  if (perm !== "granted") return "blocked";
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    const { key } = await getJSON("/api/push/key");
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+  }
+  await postJSON("/api/push/subscribe", { subscription: sub.toJSON(), lang: getLang() });
+  store.set("alerts_web", "on");
+  return "on";
+}
+const alertMsg = (res) => ({ on: t("alerts_on"), off: t("alerts_off"), need_install: t("alerts_need_install"),
+  blocked: t("alerts_blocked"), unsupported: t("alerts_blocked") }[res] || t("check_fail"));
+
+// One gentle card: "Add to Home Screen" in iPhone Safari, Install where the browser offers it,
+// and once installed, an offer to turn alerts on. Each can be put off for a week.
+function webCard() {
+  if (isNative || document.querySelector(".sheet-wrap")) return;
+  const snooze = JSON.parse(store.get("webcard_snooze", "{}"));
+  let kind = "";
+  if (!standalone() && isIOS) kind = "ios";
+  else if (!standalone() && installEvt) kind = "install";
+  else if (standalone() && pushOK() && Notification.permission === "default" && !store.get("alerts_web", "")) kind = "alerts";
+  if (!kind || (snooze[kind] && Date.now() - snooze[kind] < 7 * 86400e3)) return;
+  const share = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-3px"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  const title = kind === "alerts" ? t("alerts_ask_t") : t("install_t");
+  const body = kind === "ios" ? `${share} ${esc(t("install_ios"))}` : kind === "alerts" ? esc(t("alerts_web_d")) : "";
+  const go = kind === "ios" ? "" : `<button class="btn solid" id="wc-go">${esc(kind === "alerts" ? t("alerts_ask_btn") : t("install_btn"))}</button>`;
+  const wrap = document.createElement("div");
+  wrap.className = "sheet-wrap";
+  wrap.innerHTML = `
+    <div class="scrim"></div>
+    <div class="update box" role="dialog" aria-labelledby="wc-title">
+      <img src="./icon-192.png" alt="" width="56" height="56" style="border-radius:14px;display:block;margin-bottom:10px">
+      <h2 id="wc-title">${esc(title)}</h2>
+      ${body ? `<p class="note">${body}</p>` : ""}
+      <div class="upd-actions">${go}<button class="btn" id="wc-later">${esc(t(kind === "ios" ? "continue" : "later"))}</button></div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const close = () => { wrap.classList.add("out"); setTimeout(() => wrap.remove(), 250); };
+  const later = () => { snooze[kind] = Date.now(); store.set("webcard_snooze", JSON.stringify(snooze)); close(); };
+  wrap.querySelector("#wc-later").addEventListener("click", later);
+  wrap.querySelector(".scrim").addEventListener("click", later);
+  wrap.querySelector("#wc-go")?.addEventListener("click", async () => {
+    close();
+    if (kind === "install") { installEvt.prompt(); installEvt = null; return; }
+    try { toast(alertMsg(await webAlerts(true))); } catch { toast(t("check_fail")); }
+  });
+}
+
+if (!isNative) {
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.addEventListener("message", (e) => {     // a tapped alert while the app is open
+      const h = e.data?.open;
+      if (/^#\/s\/[0-9a-f]{12}$/.test(h || "")) { if (current.name === "story") trail.push(current.id); location.hash = h; }
+    });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && (!es || es.readyState === 2)) connectLive();
+  });
+}
+
 function backgroundChecks() {
   if (Date.now() - lastChecks < 10 * 60e3) return;   // at most every 10 minutes
   lastChecks = Date.now();
@@ -595,13 +685,14 @@ function settingsView() {
           <span class="mini"><span class="dots">${t.dots.map((c) => `<i style="background:${c}"></i>`).join("")}</span><span class="lines"></span></span>
           <b>${t.name}</b></button>`).join("")}</div>
       <h2 class="sec" style="--c:var(--pink)">${esc(t("alerts_h"))}</h2>
-      <label class="switch-row"><span><b>${esc(t("alerts_t"))}</b><br><span class="note" style="margin:0">${esc(t("alerts_d"))}</span></span>
-        <input type="checkbox" id="alerts" ${store.get("alerts", "on") === "on" ? "checked" : ""}><i class="switch"></i></label>
-      <p class="note">${esc(t("widget_hint"))}</p>
+      <label class="switch-row"><span><b>${esc(t("alerts_t"))}</b><br><span class="note" style="margin:0">${esc(t(isNative ? "alerts_d" : "alerts_web_d"))}</span></span>
+        <input type="checkbox" id="alerts" ${(isNative ? store.get("alerts", "on") === "on" : store.get("alerts_web", "") === "on" && pushOK() && Notification.permission === "granted") ? "checked" : ""}><i class="switch"></i></label>
+      <p class="note" id="amsg">${esc(isNative ? t("widget_hint") : isIOS && !standalone() ? t("alerts_need_install") : "")}</p>
+      ${!isNative && !standalone() && isIOS ? `<h2 class="sec" style="--c:var(--blue)">${esc(t("install_t"))}</h2><p class="note">${esc(t("install_ios"))}</p>` : ""}
       <div id="crash"></div>
       <h2 class="sec" style="--c:var(--mint)">${esc(t("version"))}</h2>
       <p style="margin:0 0 12px">Decoded ${esc(VERSION)}${BUILD ? ` · build ${BUILD}` : ""}</p>
-      <button class="btn" id="check">${esc(t("check"))}</button>
+      ${isNative ? `<button class="btn" id="check">${esc(t("check"))}</button>` : ""}
       <p id="umsg" class="note"></p>
     </div>`;
   view.querySelectorAll(".lang").forEach((b) => b.addEventListener("click", () => {
@@ -624,7 +715,16 @@ function settingsView() {
     });
     box.querySelector("#crash-clear").addEventListener("click", () => { Native.clearCrash(); box.innerHTML = ""; });
   }).catch(() => {});
-  view.querySelector("#alerts").addEventListener("change", (e) => {
+  view.querySelector("#alerts").addEventListener("change", async (e) => {
+    if (!isNative) {
+      const box = e.target;
+      let res;
+      try { res = await webAlerts(box.checked); } catch { res = "error"; }
+      box.checked = res === "on";
+      view.querySelector("#amsg").textContent = ["on", "off"].includes(res) ? "" : alertMsg(res);
+      toast(alertMsg(res));
+      return;
+    }
     store.set("alerts", e.target.checked ? "on" : "off");
     if (e.target.checked && isNative) Native.requestNotifications().catch(() => {});
     syncNative();
@@ -634,7 +734,7 @@ function settingsView() {
     store.set("theme", b.dataset.theme); applyAppearance();
     view.querySelectorAll(".swatch").forEach((x) => x.setAttribute("aria-pressed", x === b));
   }));
-  view.querySelector("#check").addEventListener("click", async () => {
+  view.querySelector("#check")?.addEventListener("click", async () => {
     const m = view.querySelector("#umsg");
     m.className = "note"; m.textContent = t("checking");
     try {
@@ -796,6 +896,7 @@ function applyLanguage(code, { rerender = true } = {}) {
   document.documentElement.lang = code;
   document.documentElement.classList.toggle("rtl", isRTL());
   syncNative();
+  if (!isNative && store.get("alerts_web", "") === "on" && pushOK() && Notification.permission === "granted") webAlerts(true).catch(() => {});
   if (!rerender) return;
   setLive(liveEl.dataset.state, t({ live: "live", connecting: "connecting", off: "offline" }[liveEl.dataset.state] || "connecting"));
   route();
@@ -905,6 +1006,7 @@ setupSwipe();
   backgroundChecks();
   syncNative();
   if (isNative) Native.lastCrash().then(({ report }) => { if (report) setTimeout(() => toast("The app crashed last time · see Settings"), 3500); }).catch(() => {});
+  if (!isNative) intro.then(() => setTimeout(() => { if (store.get("lang", "")) webCard(); }, 2500));
   if (isNative && !store.get("asked_notify", "")) {   // alerts are on by default: ask once, after the intro
     store.set("asked_notify", "1");
     setTimeout(() => Native.requestNotifications().catch(() => {}), 3000);

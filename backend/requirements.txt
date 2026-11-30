@@ -6,3 +6,4 @@ redis==5.2.1
 arq==0.26.3
 pydantic==2.10.4
 googlenewsdecoder==0.2.2
+pywebpush==2.5.0

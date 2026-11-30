@@ -1,0 +1,28 @@
+name: Story alerts (web app)
+
+# Render's free server sleeps when nobody is using it, so this wakes it a few times a day and
+# asks it to send the web app's story alert. The server itself decides whether one is due
+# (at most one per ~3 hours, 08:00–22:30 IST), so an extra run never sends a second alert.
+on:
+  schedule:
+    - cron: "0 3 * * *"     # 08:30 IST
+    - cron: "30 6 * * *"    # 12:00 IST
+    - cron: "0 10 * * *"    # 15:30 IST
+    - cron: "30 13 * * *"   # 19:00 IST
+    - cron: "30 16 * * *"   # 22:00 IST
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: config }
+      - name: Wake the server and send the alert if one is due
+        run: |
+          API=$(jq -r .api_base config/app.json)
+          curl -s -o /dev/null -m 90 "$API/api/health" || true      # first call wakes a sleeping server
+          curl -sS -X POST --retry 4 --retry-delay 20 --retry-all-errors -m 240 "$API/api/push/tick"

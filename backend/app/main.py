@@ -125,8 +125,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="News Decoded API", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 # Browsers may only call the API from the app itself (Capacitor serves it from https://localhost).
 # The native widget/alerts don't use CORS. Add origins with CORS_ORIGINS for local web testing.
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"],
-                   allow_headers=["Accept", "Cache-Control", "Last-Event-ID"], allow_credentials=False)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
+                   allow_headers=["Accept", "Cache-Control", "Last-Event-ID", "Content-Type"], allow_credentials=False)
 
 
 @app.middleware("http")
@@ -434,6 +434,71 @@ async def app_apk(request: Request):
     except (releases.Unavailable, httpx.HTTPError):
         raise HTTPException(503, "download unavailable")
     return RedirectResponse(link, status_code=302, headers={"Cache-Control": "no-store"})
+
+
+# ---------------- web push (story alerts for the web app) ----------------
+async def _small_json(request: Request) -> dict:
+    body = await request.body()
+    if len(body) > 4096:
+        raise HTTPException(413, "too large")
+    try:
+        data = json.loads(body or b"{}")
+    except ValueError:
+        raise HTTPException(400, "bad json")
+    if not isinstance(data, dict):
+        raise HTTPException(400, "bad json")
+    return data
+
+
+@app.get("/api/push/key")
+async def push_key(request: Request):
+    from . import push
+    return {"key": (await push.keys(request.app.state.r))["public"]}
+
+
+@app.post("/api/push/subscribe")
+async def push_subscribe(request: Request):
+    from . import push
+    r = request.app.state.r
+    k = f"cap:sub:{client_ip(request)}:{_day()}"
+    n = await r.incr(k)
+    if n == 1:
+        await r.expire(k, 2 * 86400)
+    if n > 30:
+        raise HTTPException(429, "too many")
+    data = await _small_json(request)
+    try:
+        await push.subscribe(r, data.get("subscription") or {}, str(data.get("lang", "en")))
+    except push.BadSubscription as e:
+        raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/push/unsubscribe")
+async def push_unsubscribe(request: Request):
+    from . import push
+    data = await _small_json(request)
+    await push.unsubscribe(request.app.state.r, str(data.get("endpoint", "")))
+    return {"ok": True}
+
+
+@app.post("/api/push/tick")
+async def push_tick(request: Request):
+    """Called by a scheduled GitHub Action (which also wakes a sleeping server). Sends at most one
+    alert per window whoever calls it; ?force=1 needs the debug token."""
+    from . import push
+    from .store import ingest
+    r = request.app.state.r
+    force = request.query_params.get("force") == "1"
+    if force and not _debug_allowed(request):
+        raise HTTPException(404)
+    if not force and not await push.round_due(r):
+        return {"sent": 0, "reason": "not due"}
+    for cat in push.CATS:                       # a server that just woke up has old feeds
+        if time.time() - float(await r.get(f"feed:{cat}:at") or 0) > 45 * 60:
+            with contextlib.suppress(Exception):
+                await ingest(r, cat)
+    return await push.run_round(r, request.app.state.bal, settings.push_subject, force=force)
 
 
 @app.get("/api/debug")

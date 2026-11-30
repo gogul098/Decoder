@@ -63,7 +63,9 @@ class Settings:
     streams_per_ip: int = int(os.getenv("STREAMS_PER_IP", "8"))            # open live streams per IP
     debug_token: str = os.getenv("DEBUG_TOKEN", "")                         # empty = /api/debug disabled
     cors_origins: list[str] = field(default_factory=lambda: _list(
-        "CORS_ORIGINS", "https://localhost,http://localhost,capacitor://localhost"))
+        "CORS_ORIGINS", "https://localhost,http://localhost,capacitor://localhost,https://gogul098.github.io"))
+    # Web Push alerts identify the sender with this address (Apple requires one)
+    push_subject: str = os.getenv("PUSH_SUBJECT", "https://gogul098.github.io")
     region: str = os.getenv("NEWS_REGION", "IN")                 # Google News edition
     # Run the queue worker inside the API process (one-service hosting such as Render Free)
     embedded_worker: bool = os.getenv("EMBEDDED_WORKER", "0") == "1"

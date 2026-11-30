@@ -96,6 +96,12 @@ async def ingest_all(ctx):
                 await ctx["redis"].enqueue_job("decode_story", s["id"], _job_id=f"decode:{s['id']}")
 
 
+async def push_tick(ctx):
+    """Story alert for web-app subscribers, when one is due (at most one per ~3 hours, daytime IST)."""
+    from . import push
+    return await push.run_round(ctx["r"], ctx["bal"], settings.push_subject)
+
+
 async def refresh_category(ctx, category: str):
     """Pull-to-refresh: archive the current top 5 and bring in the next unseen stories."""
     return (await ingest(ctx["r"], category, rotate=True)).get("result")
@@ -106,7 +112,8 @@ class WorkerSettings:
                  func(ingest_all, keep_result=0, timeout=300),
                  func(refresh_category, keep_result=0, timeout=120)]
     cron_jobs = [cron(ingest_all, minute=set(range(0, 60, max(1, settings.feed_ttl // 60))),
-                      run_at_startup=True, unique=True)]
+                      run_at_startup=True, unique=True),
+                 cron(push_tick, minute=set(range(5, 60, 10)), unique=True)]
     on_startup = startup
     on_shutdown = shutdown
     redis_settings = RedisSettings.from_dsn(settings.redis_url)
