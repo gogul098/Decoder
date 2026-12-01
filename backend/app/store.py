@@ -110,9 +110,15 @@ async def ingest(r: aioredis.Redis, category: str, rotate: bool = False) -> dict
         await allow_images(r, new)
         retired = old if rotate else [o for o in old if not _seen(o["title"], new)]
         archive = [_brief(o, now) for o in retired if not _seen(o["title"], archive)] + archive
+        # A story can sit in Markets and in a Markets chip (Stocks, SIP…): keep the most specific
+        # label, and the first chip that claimed it, so its page doesn't flip between labels.
+        prev = await r.mget([f"story:{s['id']}" for s in new]) if new else []
         pipe = r.pipeline()
-        for s in new:
-            pipe.set(f"story:{s['id']}", json.dumps(s), ex=3 * 24 * 3600)
+        for s, raw in zip(new, prev):
+            had = (json.loads(raw).get("category") if raw else "") or ""
+            keep = s if not had or had == category or (had in news.CATEGORIES and category not in news.CATEGORIES) \
+                else dict(s, category=had)
+            pipe.set(f"story:{s['id']}", json.dumps(keep), ex=3 * 24 * 3600)
         pipe.set(f"feed:{category}", json.dumps(new))
         pipe.set(f"feed:{category}:at", str(now))
         pipe.set(archive_key(category), json.dumps(archive[:60]), ex=36 * 3600)

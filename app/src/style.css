@@ -86,6 +86,10 @@ main { max-width: 660px; margin: 0 auto; padding: 4px 20px calc(env(safe-area-in
   background: none; border: var(--bw) solid transparent; border-radius: 999px; transition: color .2s, background .2s, transform .12s, box-shadow .12s; }
 .tab[aria-selected="true"] { color: #161614; font-weight: 650; background: var(--c); border-color: var(--edge); box-shadow: 2px 2px 0 var(--hard); }
 .tab[aria-selected="true"]:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--hard); }
+/* Markets chips: Stocks, SIP & Mutual Funds, Bonds… */
+.subtabs { margin-top: -12px; gap: 7px; }
+.tab.sub { min-height: 34px; padding: 0 12px; font-size: 13.5px;
+  border-color: color-mix(in srgb, var(--mute) 30%, transparent); }
 
 .fresh { display: flex; justify-content: center; margin: -6px 0 14px; }
 .fresh button { min-height: 40px; padding: 0 16px; font: 600 14px var(--sans); color: #161614; background: var(--yellow);

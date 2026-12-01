@@ -247,10 +247,11 @@ async def stream(request: Request):
         with stream_slot(ip), hub.listen(NEWS_CHANNEL) as q:
             yield "retry: 3000\n\n"
             empty = stale = False
-            for cat in news.CATEGORIES:
+            for cat in news.ALL_FEEDS:
                 snap = await snapshot(r, cat)
-                empty |= not snap["stories"]
-                stale |= time.time() - snap["updated"] > settings.feed_ttl
+                if cat in news.CATEGORIES:            # a quiet subtopic (say, no IPO news) is fine
+                    empty |= not snap["stories"]
+                    stale |= time.time() - snap["updated"] > settings.feed_ttl
                 yield sse("snapshot", snap)
             if empty or stale:
                 # first boot, or the server was asleep (free hosting): ingest now. The fresh
@@ -339,7 +340,7 @@ async def decode_stream(story_id: str, request: Request, lang: str = "en"):
 async def refresh(request: Request, category: str = "tech"):
     """Pull-to-refresh: archive this category's top 5 and fetch the next unseen stories
     (at most once per 20 s per category). Results arrive on the stream and in /api/feed."""
-    if category not in news.CATEGORIES:
+    if not news.known(category):
         raise HTTPException(404, "unknown category")
     slot = int(time.time() // 20)
     job = await request.app.state.q.enqueue_job("refresh_category", category, _job_id=f"refresh:{category}:{slot}")
@@ -349,7 +350,7 @@ async def refresh(request: Request, category: str = "tech"):
 @app.get("/api/archive/{category}")
 async def archive(category: str, request: Request):
     """Stories that were in today's top 5 earlier (IST day)."""
-    if category not in news.CATEGORIES:
+    if not news.known(category):
         raise HTTPException(404, "unknown category")
     return {"category": category, "stories": await get_json(request.app.state.r, archive_key(category)) or []}
 
@@ -515,7 +516,7 @@ async def debug(request: Request):
            "api_processes_subscribed": (await r.execute_command("PUBSUB", "NUMPAT")) // 2,   # 2 patterns each
            "phones_connected_here": sum(len(v) for v in request.app.state.hub.subs.values()),
            "categories": {}}
-    for cat in news.CATEGORIES:
+    for cat in news.ALL_FEEDS:
         at = float(await r.get(f"feed:{cat}:at") or 0)
         out["categories"][cat] = {
             "top5_age_minutes": round((time.time() - at) / 60, 1) if at else None,
@@ -529,7 +530,7 @@ async def debug(request: Request):
 @app.get("/api/feed/{category}")
 async def get_feed(category: str, request: Request):
     """Plain JSON fallback (reads Redis only)."""
-    if category not in news.CATEGORIES:
+    if not news.known(category):
         raise HTTPException(404, "unknown category")
     return await snapshot(request.app.state.r, category)
 

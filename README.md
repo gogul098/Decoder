@@ -120,6 +120,13 @@ key. The key is never stored in this repo. The workflow reads it from four repos
 base64-encoded), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without them the build stops with
 a clear message. Keep a private backup of the keystore: losing it means everyone reinstalls once.
 
+## Markets chips
+
+Markets is split into its own top-5 feeds, shown as chips under the Markets tab: All, Stocks,
+SIP & Mutual Funds, Bonds & Rates, IPOs, Gold & Silver, Rupee & Forex and Crypto
+(`SUBTOPICS` in `backend/app/news.py`). They're ingested with the other topics and arrive on the
+same live stream. A quiet chip (a day with no IPO news) just shows fewer stories.
+
 ## iPhone and browsers (web app)
 
 The same app also runs as a web app, served by the Decoded server itself at its own address

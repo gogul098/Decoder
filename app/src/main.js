@@ -33,7 +33,12 @@ const CATS = [
 ];
 const CAT_COLOR = { tech: "--blue", india: "--orange", world: "--mint", markets: "--lilac", oil: "--yellow", security: "--red" };
 const RANK_COLOR = ["--yellow", "--pink", "--mint", "--blue", "--lilac"];
-const setCat = (cat) => { document.documentElement.dataset.cat = cat || "tech"; };
+// Markets is split into its own feeds (chips under the Markets tab); "All" is the Markets feed.
+const MARKET_SUBS = ["m_stocks", "m_sip", "m_bonds", "m_ipo", "m_gold", "m_forex", "m_crypto"];
+const SUB_COLOR = { m_stocks: "--blue", m_sip: "--mint", m_bonds: "--lilac", m_ipo: "--pink", m_gold: "--yellow", m_forex: "--orange", m_crypto: "--red" };
+const parentCat = (c) => (String(c || "").startsWith("m_") ? "markets" : c);
+const feedOf = (cat) => (cat === "markets" && MARKET_SUBS.includes(store.get("msub", "")) ? store.get("msub", "") : cat);
+const setCat = (cat) => { document.documentElement.dataset.cat = parentCat(cat) || "tech"; };
 let nextTurn = { color: null, label: "" };   // what the coloured back of the next page flip shows
 // ---------------- appearance ----------------
 const THEMES = [
@@ -84,7 +89,7 @@ function hideBrokenClips(root) {
   }));
 }
 
-const catLabel = (id) => t("cat_" + id);
+const catLabel = (id) => (String(id).startsWith("m_") ? `${t("tab_markets")} · ${t("sub_" + id)}` : t("cat_" + id));
 
 // ---------------- helpers ----------------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -158,16 +163,16 @@ function connectLive() {
     const d = JSON.parse(e.data);
     state.feeds[d.category] = d;
     delete state.pending[d.category];
-    if (current.name === "home" && current.cat === d.category) renderList(d.category);
+    if (current.name === "home" && current.feed === d.category) renderList(d.category);
   });
   es.addEventListener("update", (e) => {
     const d = JSON.parse(e.data);
     const prev = state.feeds[d.category];
     const had = prev?.stories?.length;
     const stale = !prev || Date.now() / 1000 - prev.updated > 1800;   // old list from before the server slept
-    if (!had || stale || !(current.name === "home" && current.cat === d.category)) {
+    if (!had || stale || !(current.name === "home" && current.feed === d.category)) {
       state.feeds[d.category] = d;                  // nobody is looking at it: swap silently
-      if (current.name === "home" && current.cat === d.category) renderList(d.category);
+      if (current.name === "home" && current.feed === d.category) renderList(d.category);
     } else {
       state.pending[d.category] = d;                // don't move a list under someone's thumb
       showFresh(d.category);
@@ -175,7 +180,7 @@ function connectLive() {
   });
   es.addEventListener("status", (e) => {
     state.status = JSON.parse(e.data).message;
-    if (current.name === "home") renderList(current.cat);
+    if (current.name === "home") renderList(current.feed);
   });
 }
 
@@ -433,13 +438,15 @@ function needSetup() {
 function home(cat) {
   cat = CATS.some((c) => c.id === cat) ? cat : store.get("cat", "tech");
   store.set("cat", cat);
-  Object.assign(current, { name: "home", cat });
+  Object.assign(current, { name: "home", cat, feed: feedOf(cat) });
   setCat(cat);
   view.innerHTML = `
     <p class="dateline">${esc(today())}</p>
     <h1 class="title">${esc(t("title_a"))} <em>${esc(t("title_b"))}</em></h1>
     <nav class="tabs" role="tablist">${CATS.map((c) =>
       `<button class="tab" role="tab" style="--c:var(${CAT_COLOR[c.id]})" aria-selected="${c.id === cat}" data-cat="${c.id}">${esc(t("tab_" + c.id))}</button>`).join("")}</nav>
+    ${cat === "markets" ? `<nav class="tabs subtabs" role="tablist" aria-label="${esc(t("tab_markets"))}">${["", ...MARKET_SUBS].map((m) =>
+      `<button class="tab sub" role="tab" style="--c:var(${SUB_COLOR[m] || CAT_COLOR.markets})" aria-selected="${(m || "markets") === current.feed}" data-sub="${m}">${esc(t(m ? "sub_" + m : "sub_all"))}</button>`).join("")}</nav>` : ""}
     <div id="fresh"></div>
     <div id="list"></div>`;
   const order = CATS.map((c) => c.id);
@@ -447,15 +454,26 @@ function home(cat) {
     if (b.dataset.cat !== cat) switchTopic(b.dataset.cat, order.indexOf(b.dataset.cat) > order.indexOf(cat) ? 1 : -1);
   }));
   // keep the selected topic visible in the tab bar
-  const tabs = view.querySelector(".tabs"), sel = view.querySelector('.tab[aria-selected="true"]');
-  if (tabs && sel) tabs.scrollLeft = sel.offsetLeft - (tabs.clientWidth - sel.offsetWidth) / 2;
+  view.querySelectorAll(".tabs").forEach((bar) => {
+    const sel = bar.querySelector('.tab[aria-selected="true"]');
+    if (sel) bar.scrollLeft = sel.offsetLeft - (bar.clientWidth - sel.offsetWidth) / 2;
+  });
+  view.querySelectorAll(".tab.sub").forEach((b) => b.addEventListener("click", () => {
+    store.set("msub", b.dataset.sub);
+    const f = (current.feed = feedOf("markets"));
+    view.querySelectorAll(".tab.sub").forEach((x) => x.setAttribute("aria-selected", x === b));
+    const box = document.getElementById("fresh"); if (box) box.innerHTML = "";
+    renderList(f);
+    if (state.pending[f]) showFresh(f);
+    if (!state.feeds[f]) getJSON(`/api/feed/${f}`).then((d) => { state.feeds[f] = d; if (current.feed === f) renderList(f); }).catch(() => {});
+  }));
   if (!store.get("swipe_tip", "")) {
     store.set("swipe_tip", "1");
     setTimeout(() => toast(t("swipe_tip")), 2800);
   }
   if (!apiBase()) return needSetup();
-  renderList(cat);
-  if (state.pending[cat]) showFresh(cat);
+  renderList(current.feed);
+  if (state.pending[current.feed]) showFresh(current.feed);
 }
 
 function renderList(cat, highlight = []) {
@@ -469,7 +487,7 @@ function renderList(cat, highlight = []) {
   }
   const pendingTr = getLang() !== "en" && [...feed.stories, ...(feed.archive || [])].some((x) => !titleCache[getLang()]?.[x.id]);
   if (pendingTr) translateTitles([...feed.stories, ...(feed.archive || [])]).then((changed) => {
-    if (changed && current.name === "home" && current.cat === cat) renderList(cat, highlight);
+    if (changed && current.name === "home" && current.feed === cat) renderList(cat, highlight);
   });
   list.innerHTML = feed.stories.map((s, i) => `
     <a class="sheet${highlight.includes(s.id) ? " new" : ""}" href="#/s/${s.id}" data-rank="${i + 1}"
@@ -519,7 +537,7 @@ function renderArchive(cat) {
 
 function showFresh(cat) {
   const box = document.getElementById("fresh");
-  if (!box || current.cat !== cat) return;
+  if (!box || current.feed !== cat) return;
   box.innerHTML = `<div class="fresh"><button>${esc(t("new_show"))}</button></div>`;
   box.querySelector("button").addEventListener("click", () => {
     const old = new Set((state.feeds[cat]?.stories || []).map((s) => s.id));
@@ -616,7 +634,7 @@ function renderStory(d) {
     <div class="story-top"><a class="back" href="#/c/${store.get("cat", "tech")}">${esc(trail.length ? t("back") : t("back_top"))}</a>
       <button class="btn" id="listen">${icon.play}${esc(t("listen"))}</button></div>
     <article class="paper box">
-      <header class="masthead" style="--c:var(${CAT_COLOR[s.category] || "--yellow"})">${kicker(s)}${clip(s, true)}<h1 dir="auto">${esc(d.headline || tr(s))}</h1></header>
+      <header class="masthead" style="--c:var(${CAT_COLOR[parentCat(s.category)] || "--yellow"})">${kicker(s)}${clip(s, true)}<h1 dir="auto">${esc(d.headline || tr(s))}</h1></header>
       <div class="inner">
       ${d.hook ? `<p class="hook">${esc(d.hook)}</p>` : ""}
       <div class="core"><span class="tag">${esc(t("core"))}</span><p>${esc(d.core_idea)}</p></div>
@@ -795,7 +813,7 @@ function setupPull() {
 async function refreshNow() {
   if (refreshing || current.name !== "home") return;
   refreshing = true;
-  const cat = current.cat;
+  const cat = current.feed;
   const list = document.getElementById("list");
   const before = state.feeds[cat]?.updated || 0;
   const oldIds = new Set((state.feeds[cat]?.stories || []).map((s) => s.id));
@@ -826,7 +844,7 @@ async function refreshNow() {
   await new Promise((r) => setTimeout(r, Math.max(0, 1400 - (Date.now() - started))));   // let the tagline be read
   clearInterval(rot);
   refreshing = false;
-  if (current.name === "home" && current.cat === cat) {
+  if (current.name === "home" && current.feed === cat) {
     document.getElementById("fresh") && (document.getElementById("fresh").innerHTML = "");
     const fresh = (state.feeds[cat]?.stories || []).filter((s) => !oldIds.has(s.id)).map((s) => s.id);
     renderList(cat, fresh);

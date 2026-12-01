@@ -56,6 +56,7 @@ const en = {
   choose_lang: "Choose your language", lang_note: "Headlines and stories will be in this language. You can change it any time in Settings.",
   continue: "Continue",
   install_t: "Add Decoded to your Home Screen", install_ios: "Tap the Share button, then “Add to Home Screen”. It opens like an app.", install_btn: "Install", alerts_web_d: "A notification every few hours with a top story.", alerts_need_install: "On iPhone, add Decoded to your Home Screen first, then turn alerts on here.", alerts_blocked: "Alerts are blocked. Allow notifications for Decoded in your phone's Settings.", alerts_ask_t: "Get a top story every few hours?", alerts_ask_btn: "Turn on alerts",
+  sub_all: "All", sub_m_stocks: "Stocks", sub_m_sip: "SIP & Mutual Funds", sub_m_bonds: "Bonds & Rates", sub_m_ipo: "IPOs", sub_m_gold: "Gold & Silver", sub_m_forex: "Rupee & Forex", sub_m_crypto: "Crypto",
 };
 
 const hi = {
@@ -99,6 +100,7 @@ const hi = {
   choose_lang: "अपनी भाषा चुनें", lang_note: "सुर्ख़ियाँ और ख़बरें इसी भाषा में होंगी। इसे कभी भी सेटिंग्स में बदल सकते हैं।",
   continue: "आगे बढ़ें",
   install_t: "Decoded को होम स्क्रीन पर जोड़ें", install_ios: "शेयर बटन दबाएँ, फिर “Add to Home Screen” चुनें। यह ऐप की तरह खुलेगा।", install_btn: "इंस्टॉल करें", alerts_web_d: "हर कुछ घंटों में एक बड़ी ख़बर की सूचना।", alerts_need_install: "iPhone पर पहले Decoded को होम स्क्रीन पर जोड़ें, फिर यहाँ अलर्ट चालू करें।", alerts_blocked: "अलर्ट बंद हैं। फ़ोन की सेटिंग्स में Decoded के लिए सूचनाएँ चालू करें।", alerts_ask_t: "हर कुछ घंटों में एक बड़ी ख़बर पाएँ?", alerts_ask_btn: "अलर्ट चालू करें",
+  sub_all: "सभी", sub_m_stocks: "शेयर", sub_m_sip: "SIP और म्यूचुअल फ़ंड", sub_m_bonds: "बॉन्ड और ब्याज दरें", sub_m_ipo: "IPO", sub_m_gold: "सोना-चाँदी", sub_m_forex: "रुपया और विदेशी मुद्रा", sub_m_crypto: "क्रिप्टो",
 };
 
 const ta = {
@@ -142,6 +144,7 @@ const ta = {
   choose_lang: "உங்கள் மொழியைத் தேர்ந்தெடுங்கள்", lang_note: "தலைப்புகளும் செய்திகளும் இந்த மொழியில் இருக்கும். அமைப்புகளில் எப்போது வேண்டுமானாலும் மாற்றலாம்.",
   continue: "தொடரவும்",
   install_t: "Decoded-ஐ முகப்புத் திரையில் சேர்க்கவும்", install_ios: "பகிர் பொத்தானைத் தட்டி, “Add to Home Screen” என்பதைத் தேர்ந்தெடுக்கவும். இது ஆப் போலத் திறக்கும்.", install_btn: "நிறுவு", alerts_web_d: "சில மணி நேரத்துக்கு ஒருமுறை ஒரு முக்கியச் செய்தி அறிவிப்பு.", alerts_need_install: "iPhone-இல் முதலில் Decoded-ஐ முகப்புத் திரையில் சேர்த்து, பிறகு இங்கே அறிவிப்புகளை இயக்கவும்.", alerts_blocked: "அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. போன் அமைப்புகளில் Decoded-க்கு அறிவிப்புகளை அனுமதிக்கவும்.", alerts_ask_t: "சில மணி நேரத்துக்கு ஒருமுறை முக்கியச் செய்தி வேண்டுமா?", alerts_ask_btn: "அறிவிப்புகளை இயக்கு",
+  sub_all: "அனைத்தும்", sub_m_stocks: "பங்குகள்", sub_m_sip: "SIP & மியூச்சுவல் ஃபண்ட்", sub_m_bonds: "பத்திரங்கள் & வட்டி", sub_m_ipo: "IPO", sub_m_gold: "தங்கம் & வெள்ளி", sub_m_forex: "ரூபாய் & அந்நியச் செலாவணி", sub_m_crypto: "கிரிப்டோ",
 };
 
 const te = {
@@ -185,6 +188,7 @@ const te = {
   choose_lang: "మీ భాషను ఎంచుకోండి", lang_note: "శీర్షికలు, వార్తలు ఈ భాషలో ఉంటాయి. సెట్టింగ్‌లలో ఎప్పుడైనా మార్చవచ్చు.",
   continue: "కొనసాగించు",
   install_t: "Decodedను హోమ్ స్క్రీన్‌కు జోడించండి", install_ios: "షేర్ బటన్ నొక్కి, “Add to Home Screen” ఎంచుకోండి. ఇది యాప్‌లా తెరుచుకుంటుంది.", install_btn: "ఇన్‌స్టాల్ చేయండి", alerts_web_d: "కొన్ని గంటలకు ఒకసారి ఒక ముఖ్య వార్త నోటిఫికేషన్.", alerts_need_install: "iPhoneలో ముందుగా Decodedను హోమ్ స్క్రీన్‌కు జోడించి, ఆ తర్వాత ఇక్కడ అలర్ట్‌లు ఆన్ చేయండి.", alerts_blocked: "అలర్ట్‌లు బ్లాక్ అయ్యాయి. ఫోన్ సెట్టింగ్స్‌లో Decodedకు నోటిఫికేషన్‌లు అనుమతించండి.", alerts_ask_t: "కొన్ని గంటలకు ఒక ముఖ్య వార్త కావాలా?", alerts_ask_btn: "అలర్ట్‌లు ఆన్ చేయండి",
+  sub_all: "అన్నీ", sub_m_stocks: "షేర్లు", sub_m_sip: "SIP & మ్యూచువల్ ఫండ్స్", sub_m_bonds: "బాండ్లు & వడ్డీ రేట్లు", sub_m_ipo: "IPOలు", sub_m_gold: "బంగారం & వెండి", sub_m_forex: "రూపాయి & ఫారెక్స్", sub_m_crypto: "క్రిప్టో",
 };
 
 const kn = {
@@ -228,6 +232,7 @@ const kn = {
   choose_lang: "ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ", lang_note: "ಶೀರ್ಷಿಕೆಗಳು ಮತ್ತು ಸುದ್ದಿಗಳು ಈ ಭಾಷೆಯಲ್ಲಿರುತ್ತವೆ. ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಿಸಬಹುದು.",
   continue: "ಮುಂದುವರಿಸಿ",
   install_t: "Decoded ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ", install_ios: "ಶೇರ್ ಬಟನ್ ಒತ್ತಿ, ನಂತರ “Add to Home Screen” ಆಯ್ಕೆಮಾಡಿ. ಇದು ಆ್ಯಪ್‌ನಂತೆ ತೆರೆಯುತ್ತದೆ.", install_btn: "ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ", alerts_web_d: "ಕೆಲವು ಗಂಟೆಗಳಿಗೊಮ್ಮೆ ಒಂದು ಪ್ರಮುಖ ಸುದ್ದಿಯ ಸೂಚನೆ.", alerts_need_install: "iPhone‌ನಲ್ಲಿ ಮೊದಲು Decoded ಅನ್ನು ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಸೇರಿಸಿ, ನಂತರ ಇಲ್ಲಿ ಅಲರ್ಟ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿ.", alerts_blocked: "ಅಲರ್ಟ್‌ಗಳು ನಿರ್ಬಂಧಿತವಾಗಿವೆ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ Decoded‌ಗೆ ಸೂಚನೆಗಳನ್ನು ಅನುಮತಿಸಿ.", alerts_ask_t: "ಕೆಲವು ಗಂಟೆಗಳಿಗೊಮ್ಮೆ ಪ್ರಮುಖ ಸುದ್ದಿ ಬೇಕೆ?", alerts_ask_btn: "ಅಲರ್ಟ್ ಆನ್ ಮಾಡಿ",
+  sub_all: "ಎಲ್ಲಾ", sub_m_stocks: "ಷೇರುಗಳು", sub_m_sip: "SIP & ಮ್ಯೂಚುವಲ್ ಫಂಡ್", sub_m_bonds: "ಬಾಂಡ್ & ಬಡ್ಡಿ ದರ", sub_m_ipo: "IPO", sub_m_gold: "ಚಿನ್ನ & ಬೆಳ್ಳಿ", sub_m_forex: "ರೂಪಾಯಿ & ವಿದೇಶಿ ವಿನಿಮಯ", sub_m_crypto: "ಕ್ರಿಪ್ಟೋ",
 };
 
 const ml = {
@@ -271,6 +276,7 @@ const ml = {
   choose_lang: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക", lang_note: "തലക്കെട്ടുകളും വാർത്തകളും ഈ ഭാഷയിലായിരിക്കും. ക്രമീകരണങ്ങളിൽ എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.",
   continue: "തുടരുക",
   install_t: "Decoded ഹോം സ്ക്രീനിൽ ചേർക്കൂ", install_ios: "ഷെയർ ബട്ടൺ അമർത്തി “Add to Home Screen” തിരഞ്ഞെടുക്കൂ. ഇത് ഒരു ആപ്പ് പോലെ തുറക്കും.", install_btn: "ഇൻസ്റ്റാൾ ചെയ്യൂ", alerts_web_d: "ഏതാനും മണിക്കൂറിലൊരിക്കൽ ഒരു പ്രധാന വാർത്തയുടെ അറിയിപ്പ്.", alerts_need_install: "iPhone-ൽ ആദ്യം Decoded ഹോം സ്ക്രീനിൽ ചേർക്കൂ, എന്നിട്ട് ഇവിടെ അലേർട്ടുകൾ ഓണാക്കൂ.", alerts_blocked: "അലേർട്ടുകൾ തടഞ്ഞിരിക്കുന്നു. ഫോൺ സെറ്റിംഗ്സിൽ Decoded-ന് അറിയിപ്പുകൾ അനുവദിക്കൂ.", alerts_ask_t: "ഏതാനും മണിക്കൂറിലൊരിക്കൽ ഒരു പ്രധാന വാർത്ത വേണോ?", alerts_ask_btn: "അലേർട്ടുകൾ ഓണാക്കൂ",
+  sub_all: "എല്ലാം", sub_m_stocks: "ഓഹരികൾ", sub_m_sip: "SIP & മ്യൂച്വൽ ഫണ്ട്", sub_m_bonds: "ബോണ്ടുകൾ & പലിശ", sub_m_ipo: "IPO", sub_m_gold: "സ്വർണം & വെള്ളി", sub_m_forex: "രൂപ & വിദേശനാണ്യം", sub_m_crypto: "ക്രിപ്റ്റോ",
 };
 
 const mr = {
@@ -314,6 +320,7 @@ const mr = {
   choose_lang: "तुमची भाषा निवडा", lang_note: "मथळे आणि बातम्या याच भाषेत असतील. सेटिंग्जमध्ये कधीही बदलू शकता.",
   continue: "पुढे चला",
   install_t: "Decoded होम स्क्रीनवर जोडा", install_ios: "शेअर बटण दाबा, मग “Add to Home Screen” निवडा. ते अ‍ॅपसारखे उघडेल.", install_btn: "इन्स्टॉल करा", alerts_web_d: "दर काही तासांनी एका महत्त्वाच्या बातमीची सूचना.", alerts_need_install: "iPhone वर आधी Decoded होम स्क्रीनवर जोडा, मग इथे अलर्ट सुरू करा.", alerts_blocked: "अलर्ट बंद आहेत. फोनच्या सेटिंग्जमध्ये Decoded साठी सूचना सुरू करा.", alerts_ask_t: "दर काही तासांनी महत्त्वाची बातमी हवी आहे?", alerts_ask_btn: "अलर्ट सुरू करा",
+  sub_all: "सर्व", sub_m_stocks: "शेअर्स", sub_m_sip: "SIP आणि म्युच्युअल फंड", sub_m_bonds: "बॉण्ड आणि व्याजदर", sub_m_ipo: "IPO", sub_m_gold: "सोने-चांदी", sub_m_forex: "रुपया आणि परकीय चलन", sub_m_crypto: "क्रिप्टो",
 };
 
 const bn = {
@@ -357,6 +364,7 @@ const bn = {
   choose_lang: "আপনার ভাষা বেছে নিন", lang_note: "শিরোনাম ও খবর এই ভাষায় থাকবে। সেটিংসে যেকোনো সময় বদলাতে পারবেন।",
   continue: "এগিয়ে যান",
   install_t: "Decoded হোম স্ক্রিনে যোগ করুন", install_ios: "শেয়ার বোতামে চাপুন, তারপর “Add to Home Screen” বেছে নিন। এটি অ্যাপের মতো খুলবে।", install_btn: "ইনস্টল করুন", alerts_web_d: "কয়েক ঘণ্টা পরপর একটি প্রধান খবরের বিজ্ঞপ্তি।", alerts_need_install: "iPhone-এ আগে Decoded হোম স্ক্রিনে যোগ করুন, তারপর এখানে অ্যালার্ট চালু করুন।", alerts_blocked: "অ্যালার্ট বন্ধ আছে। ফোনের সেটিংসে Decoded-এর জন্য বিজ্ঞপ্তি চালু করুন।", alerts_ask_t: "কয়েক ঘণ্টা পরপর একটি প্রধান খবর চান?", alerts_ask_btn: "অ্যালার্ট চালু করুন",
+  sub_all: "সব", sub_m_stocks: "শেয়ার", sub_m_sip: "SIP ও মিউচুয়াল ফান্ড", sub_m_bonds: "বন্ড ও সুদের হার", sub_m_ipo: "IPO", sub_m_gold: "সোনা ও রুপো", sub_m_forex: "টাকা ও বৈদেশিক মুদ্রা", sub_m_crypto: "ক্রিপ্টো",
 };
 
 const gu = {
@@ -400,6 +408,7 @@ const gu = {
   choose_lang: "તમારી ભાષા પસંદ કરો", lang_note: "હેડલાઇન અને સમાચાર આ ભાષામાં હશે. સેટિંગ્સમાં ગમે ત્યારે બદલી શકો છો.",
   continue: "આગળ વધો",
   install_t: "Decoded ને હોમ સ્ક્રીન પર ઉમેરો", install_ios: "શેર બટન દબાવો, પછી “Add to Home Screen” પસંદ કરો. તે ઍપની જેમ ખૂલશે.", install_btn: "ઇન્સ્ટોલ કરો", alerts_web_d: "દર થોડા કલાકે એક મુખ્ય સમાચારની સૂચના.", alerts_need_install: "iPhone પર પહેલાં Decoded ને હોમ સ્ક્રીન પર ઉમેરો, પછી અહીં અલર્ટ ચાલુ કરો.", alerts_blocked: "અલર્ટ બંધ છે. ફોનના સેટિંગ્સમાં Decoded માટે સૂચનાઓ ચાલુ કરો.", alerts_ask_t: "દર થોડા કલાકે મુખ્ય સમાચાર જોઈએ છે?", alerts_ask_btn: "અલર્ટ ચાલુ કરો",
+  sub_all: "બધું", sub_m_stocks: "શેર", sub_m_sip: "SIP અને મ્યુચ્યુઅલ ફંડ", sub_m_bonds: "બોન્ડ અને વ્યાજ દર", sub_m_ipo: "IPO", sub_m_gold: "સોનું-ચાંદી", sub_m_forex: "રૂપિયો અને ફોરેક્સ", sub_m_crypto: "ક્રિપ્ટો",
 };
 
 const pa = {
@@ -443,6 +452,7 @@ const pa = {
   choose_lang: "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ", lang_note: "ਸੁਰਖ਼ੀਆਂ ਅਤੇ ਖ਼ਬਰਾਂ ਇਸੇ ਭਾਸ਼ਾ ਵਿੱਚ ਹੋਣਗੀਆਂ। ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਦੇ ਵੀ ਬਦਲ ਸਕਦੇ ਹੋ।",
   continue: "ਅੱਗੇ ਵਧੋ",
   install_t: "Decoded ਨੂੰ ਹੋਮ ਸਕ੍ਰੀਨ 'ਤੇ ਜੋੜੋ", install_ios: "ਸ਼ੇਅਰ ਬਟਨ ਦਬਾਓ, ਫਿਰ “Add to Home Screen” ਚੁਣੋ। ਇਹ ਐਪ ਵਾਂਗ ਖੁੱਲ੍ਹੇਗਾ।", install_btn: "ਇੰਸਟਾਲ ਕਰੋ", alerts_web_d: "ਹਰ ਕੁਝ ਘੰਟਿਆਂ ਬਾਅਦ ਇੱਕ ਮੁੱਖ ਖ਼ਬਰ ਦੀ ਸੂਚਨਾ।", alerts_need_install: "iPhone 'ਤੇ ਪਹਿਲਾਂ Decoded ਨੂੰ ਹੋਮ ਸਕ੍ਰੀਨ 'ਤੇ ਜੋੜੋ, ਫਿਰ ਇੱਥੇ ਅਲਰਟ ਚਾਲੂ ਕਰੋ।", alerts_blocked: "ਅਲਰਟ ਬੰਦ ਹਨ। ਫ਼ੋਨ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ Decoded ਲਈ ਸੂਚਨਾਵਾਂ ਚਾਲੂ ਕਰੋ।", alerts_ask_t: "ਹਰ ਕੁਝ ਘੰਟਿਆਂ ਬਾਅਦ ਮੁੱਖ ਖ਼ਬਰ ਚਾਹੀਦੀ ਹੈ?", alerts_ask_btn: "ਅਲਰਟ ਚਾਲੂ ਕਰੋ",
+  sub_all: "ਸਭ", sub_m_stocks: "ਸ਼ੇਅਰ", sub_m_sip: "SIP ਅਤੇ ਮਿਊਚੁਅਲ ਫੰਡ", sub_m_bonds: "ਬਾਂਡ ਅਤੇ ਵਿਆਜ ਦਰਾਂ", sub_m_ipo: "IPO", sub_m_gold: "ਸੋਨਾ-ਚਾਂਦੀ", sub_m_forex: "ਰੁਪਿਆ ਅਤੇ ਫੋਰੈਕਸ", sub_m_crypto: "ਕ੍ਰਿਪਟੋ",
 };
 
 const or = {
@@ -486,6 +496,7 @@ const or = {
   choose_lang: "ଆପଣଙ୍କ ଭାଷା ବାଛନ୍ତୁ", lang_note: "ଶିରୋନାମା ଓ ଖବର ଏହି ଭାଷାରେ ରହିବ। ସେଟିଂସରେ ଯେକୌଣସି ସମୟରେ ବଦଳାଇପାରିବେ।",
   continue: "ଆଗକୁ ବଢ଼ନ୍ତୁ",
   install_t: "Decoded କୁ ହୋମ ସ୍କ୍ରିନରେ ଯୋଡ଼ନ୍ତୁ", install_ios: "ସେୟାର ବଟନ ଦବାନ୍ତୁ, ତା’ପରେ “Add to Home Screen” ବାଛନ୍ତୁ। ଏହା ଆପ୍ ପରି ଖୋଲିବ।", install_btn: "ଇନଷ୍ଟଲ କରନ୍ତୁ", alerts_web_d: "କିଛି ଘଣ୍ଟାରେ ଥରେ ଏକ ମୁଖ୍ୟ ଖବରର ସୂଚନା।", alerts_need_install: "iPhone ରେ ପ୍ରଥମେ Decoded କୁ ହୋମ ସ୍କ୍ରିନରେ ଯୋଡ଼ନ୍ତୁ, ତା’ପରେ ଏଠାରେ ଆଲର୍ଟ ଚାଲୁ କରନ୍ତୁ।", alerts_blocked: "ଆଲର୍ଟ ବନ୍ଦ ଅଛି। ଫୋନ ସେଟିଂସରେ Decoded ପାଇଁ ସୂଚନା ଚାଲୁ କରନ୍ତୁ।", alerts_ask_t: "କିଛି ଘଣ୍ଟାରେ ଥରେ ମୁଖ୍ୟ ଖବର ଚାହାଁନ୍ତି କି?", alerts_ask_btn: "ଆଲର୍ଟ ଚାଲୁ କରନ୍ତୁ",
+  sub_all: "ସବୁ", sub_m_stocks: "ସେୟାର", sub_m_sip: "SIP ଓ ମ୍ୟୁଚୁଆଲ ଫଣ୍ଡ", sub_m_bonds: "ବଣ୍ଡ ଓ ସୁଧ ହାର", sub_m_ipo: "IPO", sub_m_gold: "ସୁନା ଓ ରୁପା", sub_m_forex: "ଟଙ୍କା ଓ ବୈଦେଶିକ ମୁଦ୍ରା", sub_m_crypto: "କ୍ରିପ୍ଟୋ",
 };
 
 const ur = {
@@ -529,6 +540,7 @@ const ur = {
   choose_lang: "اپنی زبان منتخب کریں", lang_note: "سرخیاں اور خبریں اسی زبان میں ہوں گی۔ ترتیبات میں کبھی بھی بدل سکتے ہیں۔",
   continue: "آگے بڑھیں",
   install_t: "Decoded کو ہوم اسکرین پر شامل کریں", install_ios: "شیئر بٹن دبائیں، پھر “Add to Home Screen” چنیں۔ یہ ایپ کی طرح کھلے گا۔", install_btn: "انسٹال کریں", alerts_web_d: "ہر چند گھنٹے بعد ایک اہم خبر کی اطلاع۔", alerts_need_install: "iPhone پر پہلے Decoded کو ہوم اسکرین پر شامل کریں، پھر یہاں الرٹ آن کریں۔", alerts_blocked: "الرٹ بند ہیں۔ فون کی سیٹنگز میں Decoded کے لیے اطلاعات کی اجازت دیں۔", alerts_ask_t: "ہر چند گھنٹے بعد ایک اہم خبر چاہیے؟", alerts_ask_btn: "الرٹ آن کریں",
+  sub_all: "سب", sub_m_stocks: "شیئرز", sub_m_sip: "SIP اور میوچل فنڈ", sub_m_bonds: "بانڈ اور شرحِ سود", sub_m_ipo: "IPO", sub_m_gold: "سونا اور چاندی", sub_m_forex: "روپیہ اور زرِ مبادلہ", sub_m_crypto: "کرپٹو",
 };
 
 const ALL = { en, hi, ta, te, kn, ml, mr, bn, gu, pa, or, ur };

@@ -89,9 +89,9 @@ async def decode_story(ctx, story_id: str, lang: str = "en") -> str:
 
 
 async def ingest_all(ctx):
-    for cat in news.CATEGORIES:
+    for cat in news.ALL_FEEDS:
         await ingest(ctx["r"], cat)
-        if settings.prewarm:
+        if settings.prewarm and cat in news.CATEGORIES:   # decoding ahead costs Groq quota: main topics only
             for s in await get_json(ctx["r"], f"feed:{cat}") or []:
                 await ctx["redis"].enqueue_job("decode_story", s["id"], _job_id=f"decode:{s['id']}")
 

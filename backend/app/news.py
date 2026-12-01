@@ -67,6 +67,54 @@ CATEGORIES: dict[str, dict] = {
     },
 }
 
+# Markets, split by what people actually invest in. Each is its own top-5 feed shown as chips
+# under the Markets tab ("All" is the Markets feed above). Ids start with "m_" so the app can
+# tell they belong to Markets.
+SUBTOPICS: dict[str, dict] = {
+    "m_stocks": {
+        "parent": "markets", "label": "Stocks",
+        "feeds": [_search('Sensex OR Nifty OR "stock market" OR shares OR stocks'),
+                  _search('"share price" OR "target price" OR "stocks to buy" OR "quarterly results" OR "market cap"')],
+    },
+    "m_sip": {
+        "parent": "markets", "label": "SIP & Mutual Funds",
+        "feeds": [_search('"mutual fund" OR "mutual funds" OR "SIP investment" OR "SIP inflows" OR AMFI'),
+                  _search('"systematic investment plan" OR "index fund" OR ELSS OR "fund house" OR "SIP returns"', "3d")],
+    },
+    "m_bonds": {
+        "parent": "markets", "label": "Bonds & Rates",
+        "feeds": [_search('"bond yield" OR "bond yields" OR "government bonds" OR G-sec OR "treasury yields"'),
+                  _search('"repo rate" OR "interest rate" OR "fixed deposit" OR "corporate bonds" OR "debt market"')],
+    },
+    "m_ipo": {
+        "parent": "markets", "label": "IPOs",
+        "feeds": [_search('IPO OR "public issue" OR "listing gains" OR "grey market premium" OR GMP', "2d")],
+    },
+    "m_gold": {
+        "parent": "markets", "label": "Gold & Silver",
+        "feeds": [_search('"gold price" OR "gold rate" OR "silver price" OR "silver rate" OR "gold ETF" OR "sovereign gold bond"')],
+    },
+    "m_forex": {
+        "parent": "markets", "label": "Rupee & Forex",
+        "feeds": [_search('"Indian rupee" OR "rupee vs dollar" OR "forex reserves" OR "rupee falls" OR "rupee rises"')],
+    },
+    "m_crypto": {
+        "parent": "markets", "label": "Crypto",
+        "feeds": [_search("bitcoin OR cryptocurrency OR crypto OR ethereum")],
+    },
+}
+ALL_FEEDS: dict[str, dict] = {**CATEGORIES, **SUBTOPICS}
+
+
+def known(category: str) -> bool:
+    return category in ALL_FEEDS
+
+
+def label(category: str) -> str:
+    c = ALL_FEEDS.get(category, {})
+    return f'{CATEGORIES[c["parent"]]["label"]} · {c["label"]}' if c.get("parent") else c.get("label", category)
+
+
 STOP = set("""a an the of to in on for and or but with at by from as is are was were be been has have had
 it its this that these those after over into amid says said say new will would could can than more about
 up out not no his her their they he she we you who what why how when where which while vs via
@@ -241,7 +289,7 @@ async def top_stories(category: str, top: int = 5, report: list | None = None) -
     else:
         import asyncio
         async with httpx.AsyncClient() as client:
-            results = await asyncio.gather(*[fetch(u, client, report) for u in CATEGORIES[category]["feeds"]])
+            results = await asyncio.gather(*[fetch(u, client, report) for u in ALL_FEEDS[category]["feeds"]])
         items = [it for res in results for it in res]
     cutoff = time.time() - 36 * 3600
     items = [it for it in items if it["published"] >= cutoff]

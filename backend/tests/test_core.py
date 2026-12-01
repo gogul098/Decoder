@@ -140,3 +140,11 @@ async def test_413_moves_to_next_lane():
         else _ok("b"))
     _, model = await bal.chat_json([{"role": "user", "content": "x"}])
     assert model == "b" and await bal.r.exists(a.k("cool"))
+
+
+def test_market_subtopics_are_feeds():
+    from app import news
+    assert set(news.SUBTOPICS) == {"m_stocks", "m_sip", "m_bonds", "m_ipo", "m_gold", "m_forex", "m_crypto"}
+    assert all(news.known(c) for c in news.SUBTOPICS) and not news.known("m_nope")
+    assert news.label("m_sip") == "Markets · SIP & Mutual Funds" and news.label("tech") == "Tech & AI"
+    assert all(s["feeds"] and s["parent"] == "markets" for s in news.SUBTOPICS.values())

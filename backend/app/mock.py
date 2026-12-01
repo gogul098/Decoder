@@ -62,10 +62,15 @@ def _svg(i: int) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
+def i0(category: str) -> int:
+    """Subtopics in mock mode reuse a slice of the Markets samples."""
+    return sum(map(ord, category)) % 3
+
+
 def mock_items(category: str) -> list[dict]:
     now = time.time()
     items = []
-    for i, (title, outlets) in enumerate(_SAMPLE[category]):
+    for i, (title, outlets) in enumerate(_SAMPLE.get(category) or _SAMPLE.get("markets", [])[i0(category):]):
         for j, o in enumerate(outlets):
             items.append({
                 "title": title,

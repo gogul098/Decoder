@@ -122,9 +122,14 @@ def _day(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%d %b %Y")
 
 
+def _label(category: str) -> str:
+    from .news import label
+    return label(category) if category else ""
+
+
 def build_messages(story: dict, leads: list[dict], lang: str = "en") -> list[dict]:
     from .langs import instruction
-    lines = [f"TODAY: {_day(time.time())}", f"CATEGORY: {story.get('category', '')}",
+    lines = [f"TODAY: {_day(time.time())}", f"CATEGORY: {_label(story.get('category', ''))}",
              f"MAIN HEADLINE: {story['title']}", f"SNIPPET: {story.get('summary', '')}",
              "SAME STORY AS REPORTED BY OTHER OUTLETS:"]
     lines += [f"- {s['name']}: {s.get('title', '')}" for s in story.get("sources", [])]
