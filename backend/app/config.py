@@ -11,13 +11,12 @@ def _list(name: str, default: str) -> list[str]:
 # several models multiplies throughput. Each entry: model_id:requests_per_minute:weight
 # Weight = preference (higher = picked more often, e.g. better writers).
 DEFAULT_MODELS = (
-    # llama-3.3-70b-versatile and llama-3.1-8b-instant were shut down by Groq on 2026-08-16.
+    # llama-3.3-70b-versatile and llama-3.1-8b-instant were shut down by Groq on 2026-08-16;
+    # qwen/qwen3-32b and llama-4-scout on 2026-07-17.
     # Models Groq no longer serves are dropped at start-up by Balancer.discover().
     "openai/gpt-oss-120b:30:5,"
     "qwen/qwen3.8-27b:30:4,"
-    "openai/gpt-oss-20b:30:3,"
-    "qwen/qwen3-32b:60:3,"
-    "meta-llama/llama-4-scout-17b-16e-instruct:30:2"
+    "openai/gpt-oss-20b:30:3"
 )
 
 

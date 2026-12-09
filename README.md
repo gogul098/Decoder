@@ -188,7 +188,7 @@ cd app && npm install && VITE_API_BASE=http://localhost:8000 npm run dev
 | Variable | Default | What it does |
 |---|---|---|
 | `GROQ_API_KEYS` | none | One or more keys, comma separated |
-| `GROQ_MODELS` | 5 models (gpt-oss-120b, qwen3.8-27b, gpt-oss-20b, qwen3-32b, llama-4-scout) | `model:rpm:weight` list, one lane per model per key |
+| `GROQ_MODELS` | 3 models (gpt-oss-120b, qwen3.8-27b, gpt-oss-20b) | `model:rpm:weight` list, one lane per model per key |
 | `NEWS_REGION` | `IN` | Google News edition |
 | `FEED_TTL_SECONDS` | `900` | How often the ingester pulls RSS and publishes to Redis |
 | `PREWARM` | `0` | `1` = decode every top story before anyone opens it (instant, but uses more Groq quota) |
