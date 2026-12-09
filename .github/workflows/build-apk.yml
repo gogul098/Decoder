@@ -40,12 +40,28 @@ jobs:
       - name: Load signing key from secrets
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          # SHA-256 of the old key that was once committed to this public repo (with its password).
+          # Anyone can sign APKs with it, so CI refuses to use it. Make a new key: README → Signing.
+          LEAKED_KEY_SHA256: "5E:D6:72:60:E9:AF:FD:9D:44:14:A1:7A:0A:0A:87:60:98:FC:CF:8A:7B:AB:32:AE:A6:F1:4D:39:90:44:AF:3A"
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
             echo "::error::Signing key missing. Add the KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD repository secrets (README → Signing)."
             exit 1
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          fp=$(keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" 2>/dev/null \
+               | awk '/SHA256:/{print $2; exit}')
+          if [ -z "$fp" ]; then
+            echo "::error::Could not open the keystore. Check KEYSTORE_PASSWORD and KEY_ALIAS (README → Signing)."
+            exit 1
+          fi
+          if [ "$fp" = "$LEAKED_KEY_SHA256" ]; then
+            echo "::error::The signing key in KEYSTORE_B64 is the old key that leaked in this repo's git history. Run scripts/new-signing-key.sh and replace the four secrets (README → Signing)."
+            exit 1
+          fi
+          echo "Signing with key SHA-256 $fp"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
       - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon -PversionCode=$BUILD -PversionName=$VERSION 2>&1 | tee ../gradle.log
         working-directory: app/android
