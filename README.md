@@ -114,11 +114,42 @@ No APK rebuild is needed. Apps read this file on launch, and again whenever the 
 for 20 seconds, then switch over and show "Switched to the new server". An address typed by hand in
 Settings always wins; **Use default server** goes back to the published one.
 
-**Signing.** Android only installs an update over an existing app if both APKs are signed with the same
-key. The key is never stored in this repo. The workflow reads it from four repository secrets
+## Signing
+
+Android only installs an update over an existing app if both APKs are signed with the same key. The key
+is never stored in this repo. The workflow reads it from four repository secrets
 (Settings → Secrets and variables → Actions → **Secrets**): `KEYSTORE_B64` (the keystore file,
 base64-encoded), `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Without them the build stops with
-a clear message. Keep a private backup of the keystore: losing it means everyone reinstalls once.
+a clear message.
+
+> **The first signing key leaked.** `app/android/app/decoded.keystore` and its password were committed
+> in November 2026 (commit `159ff82`) and are still readable in this public repo's history. Anyone can
+> sign an APK with that key that Android would install as an "update" to Decoded. The build now
+> **refuses** to sign with that key (fingerprint `5E:D6:72:60:…:44:AF:3A`, checked in
+> `.github/workflows/build-apk.yml`), so it stops until the key is replaced.
+
+### Replacing the key (one time)
+
+1. **Install a JDK** on your computer for `keytool`, e.g. `sudo apt install openjdk-17-jdk-headless`
+   (Linux), `brew install openjdk` (macOS), or use the JDK inside Android Studio
+   (`<Android Studio>/jbr/bin/keytool`). Optionally install the GitHub CLI and run `gh auth login`.
+2. **Make the key:** from the repo root run `bash scripts/new-signing-key.sh`. It asks for a password,
+   creates `~/decoded-signing/decoded-release.keystore` (RSA 4096, valid ~27 years), prints its
+   fingerprint and, if `gh` is signed in, uploads the four secrets for you.
+3. **No `gh`?** Add the secrets by hand in GitHub → Settings → Secrets and variables → Actions:
+   `KEYSTORE_B64` = output of `base64 < ~/decoded-signing/decoded-release.keystore | tr -d '\n'`,
+   `KEYSTORE_PASSWORD` and `KEY_PASSWORD` = your password, `KEY_ALIAS` = `decoded-release`.
+4. **Back up** the keystore file and password (password manager or encrypted drive). Never commit it;
+   `*.keystore` and `*.jks` are in `.gitignore`.
+5. **Build:** Actions → Build APK → Run workflow, with "What's new" set to something like
+   *"New signing key: please uninstall the old app and install this one."* The log shows
+   `Signing with key SHA-256 …` with the new fingerprint.
+6. **Tell users to reinstall once.** Phones that have the old-key app can't install the new APK over it,
+   because Android sees a different signer. They must uninstall Decoded and then install from
+   `<your server>/api/apk`. After that, in-app updates work as before.
+
+Rewriting git history wouldn't help: the old key has already been public, so it must be treated as
+compromised whatever happens to the history.
 
 ## Markets chips
 
@@ -157,7 +188,7 @@ cd app && npm install && VITE_API_BASE=http://localhost:8000 npm run dev
 | Variable | Default | What it does |
 |---|---|---|
 | `GROQ_API_KEYS` | none | One or more keys, comma separated |
-| `GROQ_MODELS` | 5 models (gpt-oss-120b, qwen3.8-27b, gpt-oss-20b, qwen3-32b, llama-4-scout) | `model:rpm:weight` list, one lane per model per key |
+| `GROQ_MODELS` | 3 models (gpt-oss-120b, qwen3.8-27b, gpt-oss-20b) | `model:rpm:weight` list, one lane per model per key |
 | `NEWS_REGION` | `IN` | Google News edition |
 | `FEED_TTL_SECONDS` | `900` | How often the ingester pulls RSS and publishes to Redis |
 | `PREWARM` | `0` | `1` = decode every top story before anyone opens it (instant, but uses more Groq quota) |
